@@ -1,0 +1,7 @@
+# Public landing only. No app config, keys, or local packages.
+.env
+*.config
+*.pfx
+*.pem
+*.key
+*.zip

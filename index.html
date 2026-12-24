@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Control Comp 1.0.0.786. מסוף IT: מלאי תחנות, מדפסות, צ׳אט במסוף וב-Comp Chat, צירוף לדומיין, סוכנים, פעולות רוחביות, SysAid, KIX והתראות HTML." />
+  <title>Control Comp</title>
+  <link rel="stylesheet" href="libs/fonts/local-fonts.css" />
+  <style>
+    :root {
+      --charcoal: #0e151c;
+      --slate: #16212c;
+      --ink: #15202b;
+      --muted: #5e7082;
+      --line: #d3dce6;
+      --surface: #eef2f6;
+      --white: #ffffff;
+      --accent: #3f9eae;
+      --accent-bright: #5ec4d4;
+      --accent-hover: #348a98;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font: "Heebo", system-ui, sans-serif;
+      --display: "Chakra Petch", "Heebo", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+      --radius: 6px;
+      --shadow: 0 28px 60px rgba(14, 21, 28, 0.22);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--surface);
+      font-family: var(--font);
+      font-size: 1.05rem;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .site-nav {
+      position: absolute;
+      z-index: 40;
+      inset-inline: 0;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.25rem clamp(1.2rem, 4vw, 3.25rem);
+    }
+    .nav-brand {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      color: #fff;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.78);
+      transition: color 0.2s ease;
+    }
+    .nav-links a:hover { color: #fff; }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 4px;
+      overflow: hidden;
+      background: rgba(14, 21, 28, 0.35);
+      backdrop-filter: blur(10px);
+    }
+    .lang-switch button {
+      min-width: 2.4rem;
+      min-height: 1.85rem;
+      padding: 0.28rem 0.55rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.7);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .lang-switch button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: grid;
+      align-items: end;
+      overflow: hidden;
+      color: #fff;
+      background: var(--charcoal);
+    }
+    .hero-slides { position: absolute; inset: 0; }
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: scale(1.06);
+      transition: opacity 1.5s ease, transform 9s ease;
+    }
+    .hero-slide.is-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(105deg, rgba(14, 21, 28, 0.88) 0%, rgba(14, 21, 28, 0.55) 42%, rgba(14, 21, 28, 0.28) 68%, rgba(14, 21, 28, 0.62) 100%),
+        linear-gradient(180deg, rgba(14, 21, 28, 0.35) 0%, rgba(14, 21, 28, 0.15) 38%, rgba(14, 21, 28, 0.82) 100%);
+      pointer-events: none;
+    }
+    .hero-dots {
+      position: absolute;
+      z-index: 5;
+      inset-inline-end: clamp(1.2rem, 4vw, 3.25rem);
+      bottom: clamp(1.5rem, 4vh, 2.3rem);
+      display: flex;
+      gap: 0.4rem;
+    }
+    .hero-dots button {
+      width: 22px;
+      height: 3px;
+      border-radius: 1px;
+      background: rgba(255, 255, 255, 0.28);
+      transition: background 0.25s ease, width 0.25s ease;
+    }
+    .hero-dots button[aria-current="true"] {
+      background: var(--accent-bright);
+      width: 34px;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      padding: clamp(5.8rem, 13vh, 7.5rem) clamp(1.2rem, 4vw, 3.25rem) clamp(3.4rem, 9vh, 5rem);
+      max-width: 44rem;
+      opacity: 0;
+      transform: translateY(18px);
+      animation: hero-in 0.9s var(--ease) 0.15s forwards;
+    }
+    @keyframes hero-in {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .brand {
+      margin: 0 0 1rem;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(2.75rem, 8vw, 4.6rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+    }
+    .brand span { color: var(--accent-bright); }
+    .hero h1 {
+      margin: 0 0 0.95rem;
+      font-weight: 600;
+      font-size: clamp(1.2rem, 2.6vw, 1.65rem);
+      line-height: 1.35;
+      max-width: 26ch;
+      color: rgba(255, 255, 255, 0.94);
+    }
+    .hero-lead {
+      margin: 0 0 1.85rem;
+      color: rgba(255, 255, 255, 0.72);
+      max-width: 42ch;
+      font-size: 1.05rem;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 0.9rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.9rem;
+      padding: 0.65rem 1.4rem;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(63, 158, 174, 0.35);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.32);
+      backdrop-filter: blur(8px);
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .signal-bar {
+      background: var(--charcoal);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 1.05rem clamp(1.2rem, 4vw, 3.25rem);
+    }
+    .signal-inner {
+      max-width: 72rem;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem 1.75rem;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.55);
+    }
+    .signal-inner span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .signal-inner span::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .fleet-rail {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 70% at 20% 40%, rgba(63, 158, 174, 0.18), transparent 55%),
+        linear-gradient(180deg, #101820 0%, #0e151c 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding: clamp(2.2rem, 5vh, 3.4rem) 0;
+      color: #fff;
+    }
+    .fleet-rail::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(94, 196, 212, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(94, 196, 212, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+      pointer-events: none;
+    }
+    .fleet-rail-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 0 clamp(1.2rem, 4vw, 3.25rem);
+      display: grid;
+      gap: 1.5rem;
+    }
+    @media (min-width: 900px) {
+      .fleet-rail-inner {
+        grid-template-columns: 0.85fr 1.15fr;
+        align-items: center;
+        gap: 2.5rem;
+      }
+    }
+    .fleet-copy h2 {
+      margin: 0 0 0.65rem;
+      color: #fff;
+      font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+      letter-spacing: -0.02em;
+      max-width: 18ch;
+    }
+    .fleet-copy p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.62);
+      max-width: 36ch;
+      font-size: 0.98rem;
+    }
+    .fleet-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.55rem;
+    }
+    .fleet-node {
+      aspect-ratio: 1.15 / 1;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.7rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+    .fleet-node strong {
+      font-family: var(--mono);
+      font-size: clamp(0.62rem, 1.5vw, 0.72rem);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.82);
+    }
+    .fleet-node span {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      color: rgba(255, 255, 255, 0.42);
+    }
+    .fleet-node .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      box-shadow: 0 0 0 0 rgba(94, 196, 212, 0.55);
+      animation: pulse-dot 2.4s ease-out infinite;
+    }
+    .fleet-node.is-off .dot {
+      background: #c9a24a;
+      box-shadow: none;
+      animation: none;
+    }
+    .fleet-node.is-warn .dot {
+      background: #d4a017;
+      box-shadow: none;
+      animation: none;
+    }
+    .fleet-node:nth-child(2) .dot { animation-delay: 0.35s; }
+    .fleet-node:nth-child(3) .dot { animation-delay: 0.7s; }
+    .fleet-node:nth-child(5) .dot { animation-delay: 1.05s; }
+    .fleet-node:nth-child(6) .dot { animation-delay: 1.4s; }
+    .fleet-node:nth-child(8) .dot { animation-delay: 0.55s; }
+    @keyframes pulse-dot {
+      0% { box-shadow: 0 0 0 0 rgba(94, 196, 212, 0.5); }
+      70% { box-shadow: 0 0 0 10px rgba(94, 196, 212, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(94, 196, 212, 0); }
+    }
+    .fleet-scan {
+      position: absolute;
+      inset-block: 12%;
+      inset-inline-start: -20%;
+      width: 28%;
+      background: linear-gradient(90deg, transparent, rgba(94, 196, 212, 0.12), transparent);
+      animation: fleet-scan 7s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes fleet-scan {
+      to { transform: translateX(420%); }
+    }
+    [dir="ltr"] .fleet-scan { animation-name: fleet-scan-ltr; }
+    @keyframes fleet-scan-ltr {
+      to { transform: translateX(420%); }
+    }
+
+    .section {
+      padding: clamp(3.4rem, 8vh, 5.4rem) clamp(1.2rem, 4vw, 3.25rem);
+    }
+    .section-inner {
+      max-width: 72rem;
+      margin: 0 auto;
+    }
+    .section h2 {
+      margin: 0 0 0.7rem;
+      font-weight: 700;
+      font-size: clamp(1.55rem, 3.4vw, 2.2rem);
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--charcoal);
+      max-width: 24ch;
+    }
+    .section-lead {
+      margin: 0 0 2rem;
+      color: var(--muted);
+      max-width: 52ch;
+    }
+    .section-kicker {
+      margin: 0 0 0.65rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .capabilities { background: var(--white); }
+    .cap-layout {
+      display: grid;
+      gap: 2rem;
+    }
+    @media (min-width: 980px) {
+      .cap-layout {
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 3rem;
+        align-items: start;
+      }
+    }
+    .cap-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0;
+      border-top: 1px solid var(--line);
+    }
+    .cap-list li {
+      display: grid;
+      gap: 0.35rem;
+      padding: 1.25rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .cap-list strong {
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--charcoal);
+    }
+    .cap-list p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 58ch;
+      font-size: 0.98rem;
+    }
+    @media (min-width: 820px) {
+      .cap-list {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 3rem;
+      }
+      .cap-layout .cap-list {
+        grid-template-columns: 1fr;
+      }
+    }
+    .hud-panel {
+      position: sticky;
+      top: 1.25rem;
+      border: 1px solid rgba(14, 21, 28, 0.16);
+      background:
+        linear-gradient(165deg, #15202b 0%, #0e151c 55%, #13222c 100%);
+      color: #fff;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      min-height: 22rem;
+    }
+    .hud-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 0.95rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.55);
+    }
+    .hud-chrome b {
+      color: var(--accent-bright);
+      font-weight: 500;
+    }
+    .hud-body {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 0;
+      min-height: 18rem;
+    }
+    .hud-tree {
+      padding: 0.9rem 0.85rem;
+      border-inline-end: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      line-height: 1.9;
+      color: rgba(255, 255, 255, 0.62);
+    }
+    .hud-tree .active {
+      color: #fff;
+      background: rgba(63, 158, 174, 0.28);
+      margin-inline: -0.35rem;
+      padding-inline: 0.35rem;
+    }
+    .hud-main {
+      padding: 0.9rem;
+      display: grid;
+      gap: 0.55rem;
+      align-content: start;
+    }
+    .hud-row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.7fr 0.7fr;
+      gap: 0.45rem;
+      padding: 0.55rem 0.6rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .hud-row.is-live {
+      border-color: rgba(94, 196, 212, 0.35);
+      background: rgba(63, 158, 174, 0.12);
+    }
+    .hud-row em {
+      font-style: normal;
+      color: var(--accent-bright);
+    }
+    .hud-meter {
+      height: 3px;
+      margin-top: 0.35rem;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .hud-meter i {
+      display: block;
+      height: 100%;
+      width: 62%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+      animation: meter-fill 3.8s var(--ease) infinite alternate;
+    }
+    @keyframes meter-fill {
+      from { width: 38%; }
+      to { width: 78%; }
+    }
+
+    .release-band {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      padding: clamp(2.4rem, 6vh, 3.6rem) clamp(1.2rem, 4vw, 3.25rem);
+    }
+    .release-grid {
+      display: grid;
+      gap: 0.85rem;
+    }
+    @media (min-width: 780px) {
+      .release-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .release-grid article {
+      padding: 1rem 1.05rem 1.05rem;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .release-grid h3 {
+      margin: 0 0 0.35rem;
+      font-size: 1.02rem;
+    }
+    .release-grid p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .release-ver {
+      display: inline-block;
+      margin-bottom: 0.7rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+    }
+    .release-band h2 {
+      margin: 0 0 0.7rem;
+      font-weight: 700;
+      font-size: clamp(1.55rem, 3.4vw, 2.2rem);
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--charcoal);
+    }
+
+    .modules { background: var(--surface); }
+    .module-grid {
+      display: grid;
+      gap: 0;
+      border-top: 1px solid var(--line);
+    }
+    .module-grid article {
+      padding: 1.35rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .module-grid h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--charcoal);
+    }
+    .module-grid p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 48ch;
+    }
+    @media (min-width: 780px) {
+      .module-grid {
+        grid-template-columns: 1fr 1fr 1fr;
+        column-gap: 2rem;
+      }
+    }
+
+    .photo-break {
+      position: relative;
+      min-height: clamp(16rem, 38vw, 26rem);
+      overflow: hidden;
+      color: #fff;
+      display: grid;
+      align-items: end;
+    }
+    .photo-break-media {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(105deg, rgba(14, 21, 28, 0.82) 0%, rgba(14, 21, 28, 0.35) 48%, rgba(14, 21, 28, 0.55) 100%),
+        url("images/visual-hub.jpg") left center / cover no-repeat;
+      transform: scale(1.04);
+    }
+    .photo-break.is-inview .photo-break-media {
+      animation: photo-drift 22s ease-in-out infinite alternate;
+    }
+    @keyframes photo-drift {
+      to { transform: scale(1.1) translateY(-2%); }
+    }
+    .photo-break-copy {
+      position: relative;
+      z-index: 1;
+      padding: clamp(2rem, 6vh, 3.5rem) clamp(1.2rem, 4vw, 3.25rem);
+      max-width: 40rem;
+    }
+    .photo-break-copy h2 {
+      margin: 0 0 0.6rem;
+      color: #fff;
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      max-width: 18ch;
+    }
+    .photo-break-copy p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.72);
+      max-width: 42ch;
+    }
+
+    .ops { background: var(--white); }
+    .ops-grid {
+      display: grid;
+      gap: 2rem;
+    }
+    @media (min-width: 880px) {
+      .ops-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+      }
+    }
+    .ops-col h3 {
+      margin: 0 0 0.85rem;
+      font-size: 1.1rem;
+      color: var(--charcoal);
+    }
+    .ops-col ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .ops-col li {
+      position: relative;
+      padding: 0.55rem 0 0.55rem 0;
+      padding-inline-start: 1.1rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      font-size: 0.95rem;
+    }
+    .ops-col li::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      top: 1rem;
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+    }
+    .ops-visuals {
+      margin-top: 2.4rem;
+      display: grid;
+      gap: 1rem;
+    }
+    @media (min-width: 820px) {
+      .ops-visuals { grid-template-columns: 1fr 1fr; }
+    }
+    .ops-panel {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .ops-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 0.95rem;
+      background: var(--charcoal);
+      color: rgba(255, 255, 255, 0.7);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+    }
+    .ops-panel-head strong {
+      color: var(--accent-bright);
+      font-weight: 500;
+    }
+    .ops-panel-body {
+      padding: 1.1rem 1rem 1.2rem;
+    }
+    .station-ring {
+      width: min(100%, 220px);
+      margin: 0 auto 0.85rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid rgba(63, 158, 174, 0.35);
+      display: grid;
+      place-items: center;
+      position: relative;
+      background:
+        radial-gradient(circle at center, rgba(63, 158, 174, 0.16), transparent 62%);
+    }
+    .station-ring::before,
+    .station-ring::after {
+      content: "";
+      position: absolute;
+      inset: 12%;
+      border-radius: 50%;
+      border: 1px dashed rgba(63, 158, 174, 0.35);
+    }
+    .station-ring::after {
+      inset: 26%;
+      border-style: solid;
+      border-color: rgba(94, 196, 212, 0.25);
+      animation: ring-spin 12s linear infinite;
+    }
+    @keyframes ring-spin {
+      to { transform: rotate(360deg); }
+    }
+    .station-core {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .station-core b {
+      display: block;
+      margin-bottom: 0.2rem;
+      color: var(--charcoal);
+      font-size: 0.95rem;
+      font-family: var(--display);
+    }
+    .job-lanes {
+      display: grid;
+      gap: 0.7rem;
+    }
+    .job-lane {
+      display: grid;
+      gap: 0.35rem;
+    }
+    .job-lane span {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+    .job-track {
+      height: 8px;
+      background: #d9e2ea;
+      overflow: hidden;
+      position: relative;
+    }
+    .job-track i {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: 42%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+      animation: job-run 3.2s var(--ease) infinite;
+    }
+    .job-lane:nth-child(2) .job-track i {
+      width: 68%;
+      animation-duration: 4.1s;
+      animation-delay: 0.4s;
+    }
+    .job-lane:nth-child(3) .job-track i {
+      width: 28%;
+      animation-duration: 2.6s;
+      animation-delay: 0.8s;
+    }
+    @keyframes job-run {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+    [dir="ltr"] .job-track i {
+      animation-name: job-run-ltr;
+    }
+    @keyframes job-run-ltr {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+
+    .integrations { background: var(--slate); color: #fff; }
+    .integrations h2 { color: #fff; }
+    .integrations .section-lead { color: rgba(255, 255, 255, 0.68); }
+    .integrations .section-kicker { color: var(--accent-bright); }
+    .topo {
+      margin: 0 0 2.1rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(63, 158, 174, 0.18), transparent 55%),
+        rgba(14, 21, 28, 0.35);
+      padding: clamp(1.2rem, 3vw, 1.8rem);
+      overflow: hidden;
+    }
+    .topo svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 280px;
+    }
+    .topo-pulse {
+      stroke-dasharray: 6 10;
+      animation: dash-flow 18s linear infinite;
+    }
+    @keyframes dash-flow {
+      to { stroke-dashoffset: -220; }
+    }
+    .int-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0;
+    }
+    .int-list li {
+      display: grid;
+      gap: 0.3rem;
+      padding: 1.2rem 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .int-list li:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .int-list strong {
+      font-weight: 600;
+      color: #fff;
+    }
+    .int-list p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.62);
+      max-width: 56ch;
+      font-size: 0.95rem;
+    }
+    @media (min-width: 820px) {
+      .int-list {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 2.5rem;
+      }
+    }
+
+    .workflow { background: var(--surface); }
+    .workflow-grid {
+      display: grid;
+      gap: 2.25rem;
+    }
+    @media (min-width: 900px) {
+      .workflow-grid {
+        grid-template-columns: 0.9fr 1.15fr;
+        align-items: center;
+        gap: 3.25rem;
+      }
+    }
+    .workflow-copy p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 40ch;
+    }
+    .workflow-kicker {
+      margin: 0 0 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .app-frame,
+    .shot-gallery figure {
+      margin: 0;
+      background: #1c1c1c;
+      border: 1px solid rgba(14, 21, 28, 0.18);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .app-frame {
+      border-radius: 8px;
+      transform: translateY(12px);
+      opacity: 0;
+      animation: frame-in 0.85s var(--ease) 0.2s forwards;
+    }
+    @keyframes frame-in {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .app-frame img,
+    .shot-gallery img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .shot-gallery {
+      display: grid;
+      gap: 1.1rem;
+    }
+    .shot-gallery figure { border-radius: 8px; }
+    .shot-gallery figcaption {
+      padding: 0.7rem 0.95rem 0.85rem;
+      background: var(--white);
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--line);
+    }
+    @media (min-width: 900px) {
+      .shot-gallery {
+        grid-template-columns: 1.4fr 1fr;
+        grid-template-rows: auto auto;
+      }
+      .shot-gallery figure:first-child {
+        grid-row: span 2;
+      }
+    }
+    .shot-strip {
+      margin-top: 1.1rem;
+      display: grid;
+      gap: 1.1rem;
+    }
+    @media (min-width: 780px) {
+      .shot-strip { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    .ui-mock {
+      margin: 0;
+      background: #1c1c1c;
+      border: 1px solid rgba(14, 21, 28, 0.18);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border-radius: 8px;
+    }
+    .ui-mock-screen {
+      aspect-ratio: 16 / 10;
+      background: #2a2a2a;
+      color: #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      font-size: 0.72rem;
+    }
+    .ui-top {
+      height: 2.1rem;
+      background: #1a3636;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0.7rem;
+      color: rgba(255, 255, 255, 0.78);
+      font-family: var(--mono);
+      font-size: 0.62rem;
+    }
+    .ui-tabs {
+      display: flex;
+      gap: 0.2rem;
+      padding: 0.45rem 0.55rem 0;
+      background: #424242;
+    }
+    .ui-tabs span {
+      padding: 0.4rem 0.7rem;
+      background: #303030;
+      border-radius: 4px 4px 0 0;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #cfcfcf;
+    }
+    .ui-tabs span.on {
+      background: #6295a2;
+      color: #fff;
+    }
+    .ui-body {
+      flex: 1;
+      background: #424242;
+      padding: 0.55rem;
+      display: grid;
+      gap: 0.45rem;
+      min-height: 0;
+    }
+    .ui-toolbar {
+      background: #303030;
+      border: 1px solid #505050;
+      border-radius: 4px;
+      padding: 0.4rem 0.55rem;
+      color: #bdbdbd;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+    }
+    .ui-grid {
+      flex: 1;
+      border: 1px solid #505050;
+      border-radius: 4px;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 0;
+      background: #505050;
+    }
+    .ui-grid-head,
+    .ui-grid-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.8fr 0.7fr;
+      gap: 0.35rem;
+      padding: 0.4rem 0.55rem;
+      font-size: 0.62rem;
+    }
+    .ui-grid-head {
+      background: #1a3636;
+      color: #e6e6e6;
+      font-weight: 600;
+    }
+    .ui-grid-row:nth-child(odd) { background: #424242; }
+    .ui-grid-row:nth-child(even) { background: #505050; }
+    .ui-grid-row.is-on { background: #8d9490; color: #1a1a1a; font-weight: 600; }
+    .ui-ok { color: #7dcea0; }
+    .ui-grid-row.is-on .ui-ok { color: #1a1a1a; }
+    .ui-mock figcaption {
+      padding: 0.7rem 0.95rem 0.85rem;
+      background: var(--white);
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .console-section { background: var(--white); }
+
+    .stack { background: var(--charcoal); color: #fff; }
+    .stack h2 { color: #fff; }
+    .stack .section-lead { color: rgba(255, 255, 255, 0.68); }
+    .stack-row {
+      display: grid;
+      gap: 1.25rem 2rem;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    @media (min-width: 700px) {
+      .stack-row { grid-template-columns: 1fr 1fr; }
+    }
+    @media (min-width: 1100px) {
+      .stack-row { grid-template-columns: 1fr 1fr 1fr 1fr; }
+    }
+    .stack-row strong {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--accent-bright);
+      font-weight: 500;
+    }
+    .stack-visual {
+      margin: 0 0 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 1.25rem clamp(0.8rem, 2vw, 1.5rem);
+    }
+    .stack-flow {
+      display: grid;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    @media (min-width: 820px) {
+      .stack-flow {
+        grid-template-columns: 1fr auto 1fr;
+      }
+    }
+    @media (min-width: 1100px) {
+      .stack-flow {
+        grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      }
+    }
+    .stack-node {
+      border: 1px solid rgba(94, 196, 212, 0.28);
+      background: rgba(14, 21, 28, 0.55);
+      padding: 1rem 0.9rem;
+      text-align: center;
+    }
+    .stack-node b {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--accent-bright);
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 0.82rem;
+    }
+    .stack-node span {
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+    .stack-link {
+      justify-self: center;
+      width: 2.5rem;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
+      position: relative;
+    }
+    .stack-link::after {
+      content: "";
+      position: absolute;
+      inset-block: -3px;
+      inset-inline-start: 0;
+      width: 8px;
+      background: var(--accent-bright);
+      border-radius: 50%;
+      animation: link-bead 2.8s linear infinite;
+    }
+    @keyframes link-bead {
+      from { inset-inline-start: 0; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      to { inset-inline-start: calc(100% - 8px); opacity: 0; }
+    }
+    @media (max-width: 819px) {
+      .stack-link {
+        width: 2px;
+        height: 1.4rem;
+        background: linear-gradient(180deg, transparent, var(--accent-bright), transparent);
+      }
+      .stack-link::after {
+        inset-inline: -3px;
+        inset-block-start: 0;
+        width: 8px;
+        height: 8px;
+        animation-name: link-bead-vert;
+      }
+      @keyframes link-bead-vert {
+        from { inset-block-start: 0; opacity: 0; }
+        15% { opacity: 1; }
+        85% { opacity: 1; }
+        to { inset-block-start: calc(100% - 8px); opacity: 0; }
+      }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    }
+    .reveal.is-inview {
+      opacity: 1;
+      transform: none;
+    }
+
+    .closing {
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+      background: var(--charcoal);
+    }
+    .closing::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(14, 21, 28, 0.82), rgba(14, 21, 28, 0.9)),
+        url("images/visual-jobs.jpg") center / cover no-repeat;
+      transform: scale(1.03);
+      animation: closing-drift 18s ease-in-out infinite alternate;
+    }
+    @keyframes closing-drift {
+      to { transform: scale(1.08) translateY(-1.5%); }
+    }
+    .closing .section-inner { position: relative; z-index: 1; }
+    .closing h2 { color: #fff; }
+    .closing .section-lead { color: rgba(255, 255, 255, 0.72); }
+    .closing .cta-row { margin-top: 0.35rem; }
+    .visual-strip {
+      display: grid;
+      gap: 0.85rem;
+      margin-top: 1.6rem;
+    }
+    @media (min-width: 780px) {
+      .visual-strip { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    .visual-strip figure {
+      margin: 0;
+      background: #fff;
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .visual-strip img {
+      display: block;
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+    }
+    .visual-strip figcaption {
+      padding: 0.7rem 0.85rem 0.85rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .btn-on-dark {
+      background: #fff;
+      color: var(--charcoal);
+    }
+    .btn-on-dark:hover { background: #e8eef3; }
+    .btn-outline {
+      background: transparent;
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+    .btn-outline:hover {
+      border-color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    footer {
+      padding: 1.45rem clamp(1.2rem, 4vw, 3.25rem) 2.1rem;
+      background: var(--charcoal);
+      color: rgba(255, 255, 255, 0.48);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    footer span:first-child {
+      font-family: var(--display);
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .hero-dots {
+        inset-inline: clamp(1.2rem, 4vw, 3.25rem);
+        justify-content: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .hero-slide,
+      .hero-content,
+      .app-frame,
+      .closing::before,
+      .fleet-scan,
+      .fleet-node .dot,
+      .hud-meter i,
+      .photo-break-media,
+      .station-ring::after,
+      .job-track i,
+      .topo-pulse,
+      .stack-link::after,
+      .reveal {
+        transition: none !important;
+        animation: none !important;
+        transform: none;
+      }
+      .hero-slide { opacity: 0; }
+      .hero-slide.is-active { opacity: 1; }
+      .hero-content,
+      .app-frame,
+      .reveal { opacity: 1; }
+      .btn:hover { transform: none; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero" id="top">
+    <nav class="site-nav" aria-label="Primary">
+      <a class="nav-brand" href="#top">Control Comp</a>
+      <div class="nav-right">
+        <ul class="nav-links">
+          <li><a href="#release" data-i18n="nav.release">מה חדש</a></li>
+          <li><a href="#capabilities" data-i18n="nav.capabilities">יכולות</a></li>
+          <li><a href="#modules" data-i18n="nav.modules">מודולים</a></li>
+          <li><a href="#ops" data-i18n="nav.ops">פעולות</a></li>
+          <li><a href="#integrations" data-i18n="nav.integrations">חיבורים</a></li>
+          <li><a href="#get-started" data-i18n="nav.start">התקנה</a></li>
+        </ul>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang="he" aria-pressed="true">עב</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="hero-slides" aria-hidden="true">
+      <div class="hero-slide is-active" style="background-image:url('images/visual-hub.jpg');background-position:left center"></div>
+      <div class="hero-slide" style="background-image:url('images/visual-inspect.jpg');background-position:left center"></div>
+      <div class="hero-slide" style="background-image:url('images/visual-hardware.jpg')"></div>
+      <div class="hero-slide" style="background-image:url('images/visual-printer.jpg')"></div>
+      <div class="hero-slide" style="background-image:url('images/visual-chat.jpg')"></div>
+      <div class="hero-slide" style="background-image:url('images/visual-access.jpg')"></div>
+      <div class="hero-slide" style="background-image:url('images/visual-jobs.jpg')"></div>
+    </div>
+    <div class="hero-overlay" aria-hidden="true"></div>
+
+    <div class="hero-content">
+      <p class="brand">Control <span>Comp</span></p>
+      <h1 data-i18n="hero.title">מסוף IT לצי Windows</h1>
+      <p class="hero-lead" data-i18n="hero.lead">מלאי, מדפסות, צ׳אט במסוף ובדפדפן, צירוף לדומיין, סוכנים ופעולות רוחביות. גרסה 1.0.0.786.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#get-started" data-i18n="hero.cta">להתקנה</a>
+        <a class="btn btn-ghost" href="#modules" data-i18n="hero.secondary">לכל המודולים</a>
+      </div>
+    </div>
+
+    <div class="hero-dots" role="tablist" aria-label="רקע"></div>
+  </header>
+
+  <div class="signal-bar">
+    <div class="signal-inner">
+      <span data-i18n="trust.1">מלאי תחנות חי</span>
+      <span data-i18n="trust.2">Wake-on-LAN ו-RDP</span>
+      <span data-i18n="trust.3">פעולות רוחביות</span>
+      <span data-i18n="trust.4">סוכן מלאי</span>
+      <span data-i18n="trust.5">SysAid (קריאה בלבד)</span>
+      <span data-i18n="trust.6">KIX מדפסות/כוננים</span>
+      <span data-i18n="trust.7">התראות HTML מתוזמנות</span>
+      <span data-i18n="trust.8">AD SSO</span>
+      <span data-i18n="trust.9">צ׳אט צוות</span>
+      <span data-i18n="trust.10">צירוף והסרה מדומיין</span>
+      <span data-i18n="trust.11">Comp Chat בדפדפן</span>
+    </div>
+  </div>
+
+  <section class="fleet-rail" aria-label="Fleet status">
+    <div class="fleet-scan" aria-hidden="true"></div>
+    <div class="fleet-rail-inner">
+      <div class="fleet-copy reveal">
+        <p class="section-kicker" style="color:var(--accent-bright)" data-i18n="fleet.kicker">צי חי</p>
+        <h2 data-i18n="fleet.title">סטטוס התחנות</h2>
+        <p data-i18n="fleet.lead">המסוף מראה אילו תחנות פעילות, אילו כבויות ואילו דורשות טיפול.</p>
+      </div>
+      <div class="fleet-board reveal" aria-hidden="true">
+        <div class="fleet-node"><strong>DEMO-PC-014</strong><span>192.0.2.14</span><i class="dot"></i></div>
+        <div class="fleet-node"><strong>DEMO-PC-221</strong><span>192.0.2.21</span><i class="dot"></i></div>
+        <div class="fleet-node is-off"><strong>DEMO-LT-008</strong><span>192.0.2.33</span><i class="dot"></i></div>
+        <div class="fleet-node"><strong>DEMO-PC-090</strong><span>192.0.2.40</span><i class="dot"></i></div>
+        <div class="fleet-node is-warn"><strong>DEMO-PRN-02</strong><span>toner</span><i class="dot"></i></div>
+        <div class="fleet-node"><strong>DEMO-PC-055</strong><span>192.0.2.55</span><i class="dot"></i></div>
+        <div class="fleet-node"><strong>DEMO-LT-019</strong><span>agent ok</span><i class="dot"></i></div>
+        <div class="fleet-node is-off"><strong>DEMO-PC-118</strong><span>offline</span><i class="dot"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section class="release-band" id="release">
+      <div class="section-inner">
+        <p class="release-ver" data-i18n="rel.ver">1.0.0.786</p>
+        <h2 data-i18n="rel.title">מה נכנס לגרסה הזו</h2>
+        <p class="section-lead" data-i18n="rel.lead">חבילת 1.0.0.786 ו-Comp Chat עובדים על אותם חדרי שיחה.</p>
+        <div class="release-grid">
+          <article>
+            <h3 data-i18n="rel.t1">פרטי כניסה בזמן הפעולה</h3>
+            <p data-i18n="rel.d1">פעולת הדומיין מבקשת את פרטי הכניסה בזמן העבודה.</p>
+          </article>
+          <article>
+            <h3 data-i18n="rel.t2">Comp Chat באותם חדרים</h3>
+            <p data-i18n="rel.d2">אתר PWA מקומי קורא ושולח מאותם חדרי צ׳אט. קבצים, תגובות, עברית ואימוג׳י נשמרים ב-UTF-8.</p>
+          </article>
+          <article>
+            <h3 data-i18n="rel.t3">צ׳אט שלא חוסם את השיחה</h3>
+            <p data-i18n="rel.d3">כשחלון הצ׳אט פתוח, התראה חדשה מעדכנת את המונה בלי לכסות את השליחה. אחרי מזעור, לחיצה על ההודעה מחזירה לשיחה.</p>
+          </article>
+          <article>
+            <h3 data-i18n="rel.t4">שיחה שמתאימה למסך</h3>
+            <p data-i18n="rel.d4">ב-Comp Chat מסך צר מציג רשימה או שיחה, ובמחשב נשארות שלוש העמודות. צירוף לדומיין, דף מדפסת ו-Ctrl+F2 נשארים במסוף.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section capabilities" id="capabilities">
+      <div class="section-inner">
+        <p class="section-kicker" data-i18n="cap.kicker">יום-יום בתמיכה</p>
+        <h2 data-i18n="cap.title">מה אפשר לעשות במסוף</h2>
+        <p class="section-lead" data-i18n="cap.lead">מלאי, תיקון מרחוק, תקשורת פנימית וניהול ציוד.</p>
+        <div class="cap-layout">
+          <ul class="cap-list">
+            <li>
+              <strong data-i18n="cap.t1">מלאי מחשבים</strong>
+              <p data-i18n="cap.d1">עץ מחלקות / OU, סטטוס חי, חומרה ותוכנה, סינון, תחנות טכנאים וקטגוריות מותאמות.</p>
+            </li>
+            <li>
+              <strong data-i18n="cap.t2">פעולות על תחנה</strong>
+              <p data-i18n="cap.d2">התעוררות (WOL), שולחן עבודה מרוחק, פרופילים מרוחקים, רישום מרוחק, סטטוס סוכן, וצירוף או הסרה מדומיין.</p>
+            </li>
+            <li>
+              <strong data-i18n="cap.t3">מדפסות ותחזוקה</strong>
+              <p data-i18n="cap.d3">שיתוף, דרייבר, שרת הדפסה, PING, פתיחת דף המדפסת ב-HTTP או HTTPS לפי מה שהיא עונה, מחשבים מקושרים וטופס טונר.</p>
+            </li>
+            <li>
+              <strong data-i18n="cap.t4">פעולות רוחביות</strong>
+              <p data-i18n="cap.d4">הרצת משימות על קבוצת תחנות דרך Job Service ו-PsExec. המשימות מתוזמנות ומנוהלות מהמסוף.</p>
+            </li>
+            <li>
+              <strong data-i18n="cap.t5">התראות וצ׳אט</strong>
+              <p data-i18n="cap.d5">התראות באפליקציה, התראות מסך HTML עם מחזוריות, וצ׳אט צוות עם שיחות, קבוצות, תגובות, קבצים ופרופיל. Comp Chat פותח את אותם חדרים בדפדפן ובטלפון.</p>
+            </li>
+            <li>
+              <strong data-i18n="cap.t6">BI ולוח בקרה</strong>
+              <p data-i18n="cap.d6">סטטיסטיקות מחשבים/משתמשים/מדפסות, בריאות DB, משתמשים מחוברים ובדיקת בריאות מערכת.</p>
+            </li>
+            <li>
+              <strong data-i18n="cap.t7">משתמשים והרשאות</strong>
+              <p data-i18n="cap.d7">כניסת Windows SSO, קבוצות AD, הרשאות תחנה, והגדרות תצוגה לפי תפקיד.</p>
+            </li>
+            <li>
+              <strong data-i18n="cap.t8">הגדרות משותפות</strong>
+              <p data-i18n="cap.d8">עריכת הגדרות משותפות, ניהול כפתורים, כלים ופקודות, וערכת נושא.</p>
+            </li>
+          </ul>
+          <aside class="hud-panel reveal" aria-hidden="true">
+            <div class="hud-chrome">
+              <span><b>CONTROL</b> · LIVE</span>
+              <span data-i18n="hud.meta">24 stations · 3 alerts</span>
+            </div>
+            <div class="hud-body">
+              <div class="hud-tree">
+                <div>▾ All stations</div>
+                <div class="active">· DEMO-PC-014</div>
+                <div>· DEMO-PC-221</div>
+                <div>· DEMO-LT-008</div>
+                <div>▾ Lab</div>
+                <div>· DEMO-PC-090</div>
+              </div>
+              <div class="hud-main">
+                <div class="hud-row is-live"><span>DEMO-PC-014</span><em>online</em><span>WOL ready</span></div>
+                <div class="hud-row"><span>DEMO-PC-221</span><em>online</em><span>agent 1.8</span></div>
+                <div class="hud-row"><span>DEMO-LT-008</span><span>offline</span><span>wake?</span></div>
+                <div class="hud-row"><span>Disk health</span><span>median</span><span>42%</span>
+                  <div class="hud-meter" style="grid-column:1/-1"><i></i></div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section modules" id="modules">
+      <div class="section-inner">
+        <p class="section-kicker" data-i18n="mod.kicker">לשוניות המסוף</p>
+        <h2 data-i18n="mod.title">מודולים בכל המערכת</h2>
+        <p class="section-lead" data-i18n="mod.lead">כל לשונית בממשק היא מסך עבודה במסוף.</p>
+        <div class="module-grid">
+          <article>
+            <h3 data-i18n="mod.t1">מחשבים</h3>
+            <p data-i18n="mod.d1">מלאי חי, חיפוש, מחלקות ו-OU, בחירה מרובה, פרטי תחנה וצירוף לדומיין.</p>
+          </article>
+          <article>
+            <h3 data-i18n="mod.t2">מדפסות</h3>
+            <p data-i18n="mod.d2">ניהול צי הדפסה, מיקום, שרתים, ופתיחת דף המדפסת בפרוטוקול שהיא עונה עליו.</p>
+          </article>
+          <article>
+            <h3 data-i18n="mod.t3">כלים</h3>
+            <p data-i18n="mod.d3">פקודות וקיצורים לטכנאי, עם אפשרות להוסיף כלים.</p>
+          </article>
+          <article>
+            <h3 data-i18n="mod.t4">סוכנים</h3>
+            <p data-i18n="mod.d4">התקנה, מעקב גרסאות ופריסת CompControl Inventory Agent.</p>
+          </article>
+          <article>
+            <h3 data-i18n="mod.t5">ציודים</h3>
+            <p data-i18n="mod.d5">מעקב ציוד + תצוגת CMDB מסנכרון SysAid לקריאה בלבד.</p>
+          </article>
+          <article>
+            <h3 data-i18n="mod.t6">בסיס ידע</h3>
+            <p data-i18n="mod.d6">מאמרי תמיכה מקומיים וסנכרון Knowledge Base מ-SysAid.</p>
+          </article>
+          <article>
+            <h3 data-i18n="mod.t7">ספר טלפונים</h3>
+            <p data-i18n="mod.d7">ספריית אנשי קשר של הצוות, מסונכרנת מ-Active Directory.</p>
+          </article>
+          <article>
+            <h3 data-i18n="mod.t8">מדיה</h3>
+            <p data-i18n="mod.d8">ניהול קבצי מדיה ותכנים לשימוש הצוות וההתראות.</p>
+          </article>
+          <article>
+            <h3 data-i18n="mod.t9">KIX</h3>
+            <p data-i18n="mod.d9">מיפוי מדפסות וכונני רשת למשתמש, כולל החלה שקטה בסוכן.</p>
+          </article>
+          <article>
+            <h3 data-i18n="mod.t10">אזור אישי</h3>
+            <p data-i18n="mod.d10">מרחב הטכנאי: תחנות שעבדת עליהן והעדפות אישיות.</p>
+          </article>
+          <article>
+            <h3 data-i18n="mod.t11">פעולות רוחביות</h3>
+            <p data-i18n="mod.d11">משימות מרובות-תחנות דרך שירות ה-Job בשרת.</p>
+          </article>
+          <article>
+            <h3 data-i18n="mod.t12">ערכת נושא</h3>
+            <p data-i18n="mod.d12">מראה המסוף לצוות: בהיר, כהה וצבעי ממשק.</p>
+          </article>
+        </div>
+        <div class="visual-strip">
+          <figure>
+            <img src="images/visual-inspect.jpg" alt="" />
+            <figcaption data-i18n="visual.inspect">מלאי תחנות וחומרה</figcaption>
+          </figure>
+          <figure>
+            <img src="images/visual-printer.jpg" alt="" />
+            <figcaption data-i18n="visual.printer">מדפסות ותחזוקה</figcaption>
+          </figure>
+          <figure>
+            <img src="images/visual-chat.jpg" alt="" />
+            <figcaption data-i18n="visual.chat">צ׳אט צוות ו-Comp Chat</figcaption>
+          </figure>
+          <figure>
+            <img src="images/visual-access.jpg" alt="" />
+            <figcaption data-i18n="visual.access">כניסה והרשאות</figcaption>
+          </figure>
+          <figure>
+            <img src="images/visual-jobs.jpg" alt="" />
+            <figcaption data-i18n="visual.jobs">פעולות מתוזמנות</figcaption>
+          </figure>
+          <figure>
+            <img src="images/visual-hardware.jpg" alt="" />
+            <figcaption data-i18n="visual.hardware">סוכן מלאי בתחנה</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="photo-break reveal" aria-label="Operations floor">
+      <div class="photo-break-media" aria-hidden="true"></div>
+      <div class="photo-break-copy">
+        <p class="section-kicker" style="color:var(--accent-bright)" data-i18n="photo.kicker">רצפת תפעול</p>
+        <h2 data-i18n="photo.title">מסך אחד לתחנות בצי</h2>
+        <p data-i18n="photo.lead">מלאי, מדפסות, התראות ופעולות רוחביות באותו מסך.</p>
+      </div>
+    </section>
+
+    <section class="section ops" id="ops">
+      <div class="section-inner">
+        <p class="section-kicker" data-i18n="ops.kicker">תפעול מרחוק</p>
+        <h2 data-i18n="ops.title">פעולות על התחנה ועל הצי</h2>
+        <p class="section-lead" data-i18n="ops.lead">עבודת מנהל מערכת מהמסוף, על תחנה בודדת ועל קבוצת תחנות.</p>
+        <div class="ops-grid">
+          <div class="ops-col">
+            <h3 data-i18n="ops.c1">על תחנה בודדת</h3>
+            <ul>
+              <li data-i18n="ops.i1">Wake-on-LAN להתעוררות מרחוק</li>
+              <li data-i18n="ops.i2">שולחן עבודה מרוחק דרך הסוכן</li>
+              <li data-i18n="ops.i3">ניהול פרופילי משתמש מרוחקים (WMI)</li>
+              <li data-i18n="ops.i4">רישום מרוחק (Remote Registry)</li>
+              <li data-i18n="ops.i5">בדיקת סטטוס סוכן ומלאי</li>
+              <li data-i18n="ops.i6">צילום מסך / snipping מהמסוף</li>
+              <li data-i18n="ops.i13">צירוף לדומיין או הסרה לקבוצת עבודה</li>
+            </ul>
+          </div>
+          <div class="ops-col">
+            <h3 data-i18n="ops.c2">על קבוצת תחנות</h3>
+            <ul>
+              <li data-i18n="ops.i7">פעולות רוחביות מתוזמנות (Job Service)</li>
+              <li data-i18n="ops.i8">פריסת סוכן מלאי ב-PsExec / sc</li>
+              <li data-i18n="ops.i9">התראות מסך HTML עם מחזוריות (כמו Task Scheduler)</li>
+              <li data-i18n="ops.i10">הפצה וניהול חבילות (למנהלים)</li>
+              <li data-i18n="ops.i11">סינון ובחירה לפי מחלקה / OU</li>
+              <li data-i18n="ops.i12">לוגים, ניקוי cache ובריאות מערכת</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ops-visuals reveal">
+          <div class="ops-panel">
+            <div class="ops-panel-head">
+              <strong data-i18n="ops.v1">STATION</strong>
+              <span>DEMO-PC-014</span>
+            </div>
+            <div class="ops-panel-body">
+              <div class="station-ring" aria-hidden="true">
+                <div class="station-core">
+                  <b>RDP</b>
+                  <span data-i18n="ops.v1b">WOL · Agent · Registry</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ops-panel">
+            <div class="ops-panel-head">
+              <strong data-i18n="ops.v2">JOB SERVICE</strong>
+              <span data-i18n="ops.v2b">3 queued</span>
+            </div>
+            <div class="ops-panel-body">
+              <div class="job-lanes" aria-hidden="true">
+                <div class="job-lane"><span>Deploy agent · Lab</span><div class="job-track"><i></i></div></div>
+                <div class="job-lane"><span>HTML alert · Floor A</span><div class="job-track"><i></i></div></div>
+                <div class="job-lane"><span>Cache clear · OU Demo</span><div class="job-track"><i></i></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section integrations" id="integrations">
+      <div class="section-inner">
+        <p class="section-kicker" data-i18n="int.kicker">חיבורים</p>
+        <h2 data-i18n="int.title">מערכות מחוברות</h2>
+        <p class="section-lead" data-i18n="int.lead">Control Comp עובד עם SQL, AD, SysAid, הסוכנים בתחנות ו-Comp Chat.</p>
+        <div class="topo reveal" aria-hidden="true">
+          <svg viewBox="0 0 920 220" role="img" focusable="false">
+            <title>Control Comp topology</title>
+            <defs>
+              <linearGradient id="topoGlow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#5ec4d4"/>
+                <stop offset="100%" stop-color="#3f9eae"/>
+              </linearGradient>
+            </defs>
+            <path class="topo-pulse" d="M160 110 H320 M320 110 H460 M460 60 H600 M460 160 H600 M600 60 H760 M600 160 H760" fill="none" stroke="url(#topoGlow)" stroke-width="1.6" opacity="0.85"/>
+            <rect x="40" y="70" width="120" height="80" rx="4" fill="#0e151c" stroke="#5ec4d4" stroke-width="1.4"/>
+            <text x="100" y="105" text-anchor="middle" fill="#5ec4d4" font-family="IBM Plex Mono, monospace" font-size="12">Console</text>
+            <text x="100" y="125" text-anchor="middle" fill="rgba(255,255,255,.55)" font-family="IBM Plex Mono, monospace" font-size="10">WPF admin</text>
+            <rect x="320" y="70" width="120" height="80" rx="4" fill="#0e151c" stroke="rgba(255,255,255,.28)" stroke-width="1.2"/>
+            <text x="380" y="105" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono, monospace" font-size="12">SQL</text>
+            <text x="380" y="125" text-anchor="middle" fill="rgba(255,255,255,.55)" font-family="IBM Plex Mono, monospace" font-size="10">inventory</text>
+            <rect x="600" y="20" width="120" height="70" rx="4" fill="#0e151c" stroke="rgba(255,255,255,.28)" stroke-width="1.2"/>
+            <text x="660" y="50" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono, monospace" font-size="12">Agent</text>
+            <text x="660" y="68" text-anchor="middle" fill="rgba(255,255,255,.55)" font-family="IBM Plex Mono, monospace" font-size="10">endpoints</text>
+            <rect x="600" y="130" width="120" height="70" rx="4" fill="#0e151c" stroke="rgba(255,255,255,.28)" stroke-width="1.2"/>
+            <text x="660" y="160" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono, monospace" font-size="12">Job Svc</text>
+            <text x="660" y="178" text-anchor="middle" fill="rgba(255,255,255,.55)" font-family="IBM Plex Mono, monospace" font-size="10">bulk / PsExec</text>
+            <rect x="780" y="20" width="100" height="70" rx="4" fill="#0e151c" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+            <text x="830" y="55" text-anchor="middle" fill="rgba(255,255,255,.7)" font-family="IBM Plex Mono, monospace" font-size="11">AD / SSO</text>
+            <rect x="780" y="130" width="100" height="70" rx="4" fill="#0e151c" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+            <text x="830" y="165" text-anchor="middle" fill="rgba(255,255,255,.7)" font-family="IBM Plex Mono, monospace" font-size="11">SysAid</text>
+          </svg>
+        </div>
+        <ul class="int-list">
+          <li>
+            <strong data-i18n="int.t1">Active Directory + Windows SSO</strong>
+            <p data-i18n="int.d1">כניסה עם משתמש Windows, קבוצות אדמין, והרשאות תחנה.</p>
+          </li>
+          <li>
+            <strong data-i18n="int.t2">SQL Server</strong>
+            <p data-i18n="int.d2">מלאי, התראות, צ׳אט ומשימות. הכניסה המועדפת היא כניסה משולבת של Windows.</p>
+          </li>
+          <li>
+            <strong data-i18n="int.t3">SysAid (קריאה בלבד)</strong>
+            <p data-i18n="int.d3">סנכרון KB, CMDB וקריאות לתוך המסוף. הסנכרון קורא מ-SysAid.</p>
+          </li>
+          <li>
+            <strong data-i18n="int.t4">Inventory Agent</strong>
+            <p data-i18n="int.d4">שירות Windows בתחנה שמעדכן את רשומות התחנה ומסייע בפעולות מרחוק.</p>
+          </li>
+          <li>
+            <strong data-i18n="int.t5">Job Service</strong>
+            <p data-i18n="int.d5">שירות שרת שמריץ פעולות רוחביות מול SQL ו-PsExec ברקע.</p>
+          </li>
+          <li>
+            <strong data-i18n="int.t6">KIX / פרופילי משתמש</strong>
+            <p data-i18n="int.d6">מדפסות וכוננים לפי משתמש, עם אפשרות apply שקט דרך הסוכן.</p>
+          </li>
+          <li>
+            <strong data-i18n="int.t7">Comp Chat</strong>
+            <p data-i18n="int.d7">אתר PWA מקומי על אותו מסד צ׳אט. כניסה עם משתמש Windows, חברות בחדר לפני קריאה או שליחה, קבצים ב-SQL.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section workflow" id="workflow">
+      <div class="section-inner workflow-grid">
+        <div class="workflow-copy">
+          <p class="workflow-kicker" data-i18n="flow.kicker">WPF · SQL · Agent · Job Service · Comp Chat</p>
+          <h2 data-i18n="flow.title">מסוף אחד לכל התחנות</h2>
+          <p class="section-lead" style="margin-bottom:1rem" data-i18n="flow.lead">האפליקציה רצה על תחנת האדמין; הסוכן על הקצה; Job Service על השרת; Comp Chat בדפדפן על אותו מסד צ׳אט.</p>
+          <p data-i18n="flow.body">חפש מחשב, בדוק סטטוס, העיר, התחבר מרחוק, שלח התראה, ענה בצ׳אט במסוף או ב-Comp Chat, או הרץ משימה על קבוצה.</p>
+        </div>
+        <figure class="app-frame">
+          <img src="images/app-inventory.png" alt="מסך מלאי המחשבים של Control Comp" width="1280" height="720" />
+        </figure>
+      </div>
+    </section>
+
+    <section class="section console-section" id="console">
+      <div class="section-inner">
+        <h2 data-i18n="shot.title">המסוף עצמו</h2>
+        <p class="section-lead" data-i18n="shot.lead">מסכים מהמסוף. השמות, הכתובות וההתראות כאן הם נתוני הדגמה.</p>
+        <div class="shot-gallery reveal">
+          <figure>
+            <img src="images/app-inventory.png" alt="לשונית מחשבים עם עץ מחלקות וטבלת תחנות" width="1280" height="720" loading="lazy" />
+            <figcaption data-i18n="shot.inventory">מלאי מחשבים: מחלקות, סטטוס וכתובת</figcaption>
+          </figure>
+          <figure>
+            <img src="images/app-printers.png" alt="לשונית מדפסות" width="1280" height="720" loading="lazy" />
+            <figcaption data-i18n="shot.printers">מדפסות: שיתוף, דרייבר ומיקום</figcaption>
+          </figure>
+          <figure>
+            <img src="images/app-alerts.png" alt="חלון התראות מעל רשימת המחשבים" width="1280" height="720" loading="lazy" />
+            <figcaption data-i18n="shot.alerts">התראות: סוכן, דיסק ומדפסת</figcaption>
+          </figure>
+        </div>
+        <div class="shot-strip reveal">
+          <figure class="ui-mock">
+            <div class="ui-mock-screen" aria-hidden="true">
+              <div class="ui-top"><span>Control Comp</span><span>demo.admin</span></div>
+              <div class="ui-tabs"><span>מחשבים</span><span class="on">סוכנים</span><span>כלים</span><span>ציודים</span></div>
+              <div class="ui-body">
+                <div class="ui-toolbar" data-i18n="shot.agentsBar">Inventory Agent · version track · deploy</div>
+                <div class="ui-grid">
+                  <div class="ui-grid-head"><span>Host</span><span>Version</span><span>Last seen</span><span>State</span></div>
+                  <div>
+                    <div class="ui-grid-row is-on"><span>DEMO-PC-014</span><span>1.8.1</span><span>16:02</span><span class="ui-ok">ok</span></div>
+                    <div class="ui-grid-row"><span>DEMO-PC-221</span><span>1.8.1</span><span>15:58</span><span class="ui-ok">ok</span></div>
+                    <div class="ui-grid-row"><span>DEMO-LT-008</span><span>—</span><span>09:12</span><span>stale</span></div>
+                    <div class="ui-grid-row"><span>DEMO-PC-090</span><span>1.7.9</span><span>08:05</span><span>update</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption data-i18n="shot.agents">סוכנים: גרסה, דיווח אחרון ופריסה</figcaption>
+          </figure>
+          <figure class="ui-mock">
+            <div class="ui-mock-screen" aria-hidden="true">
+              <div class="ui-top"><span>Control Comp</span><span>צוות דמו</span></div>
+              <div class="ui-tabs"><span>מחשבים</span><span>מדפסות</span><span class="on">כלים</span><span>KIX</span></div>
+              <div class="ui-body">
+                <div class="ui-toolbar" data-i18n="shot.toolsBar">Technician toolbox · commands · shortcuts</div>
+                <div class="ui-grid">
+                  <div class="ui-grid-head"><span>Tool</span><span>Target</span><span>Type</span><span>Hotkey</span></div>
+                  <div>
+                    <div class="ui-grid-row is-on"><span>Remote desktop</span><span>selected</span><span>action</span><span>F5</span></div>
+                    <div class="ui-grid-row"><span>Wake-on-LAN</span><span>selected</span><span>action</span><span>F6</span></div>
+                    <div class="ui-grid-row"><span>Ping printer</span><span>IP</span><span>check</span><span>—</span></div>
+                    <div class="ui-grid-row"><span>Open share</span><span>path</span><span>link</span><span>—</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption data-i18n="shot.tools">כלים: קיצורי טכנאי על התחנה הנבחרת</figcaption>
+          </figure>
+          <figure class="ui-mock">
+            <div class="ui-mock-screen" aria-hidden="true">
+              <div class="ui-top"><span>Control Comp</span><span>chat</span></div>
+              <div class="ui-tabs"><span>שיחות</span><span class="on">General</span><span>אנשים</span></div>
+              <div class="ui-body">
+                <div class="ui-toolbar" data-i18n="shot.chatBar">Team chat · files, reactions, Hebrew</div>
+                <div class="ui-grid">
+                  <div class="ui-grid-head"><span>Room</span><span>From</span><span>Preview</span><span>Unread</span></div>
+                  <div>
+                    <div class="ui-grid-row is-on"><span>General</span><span>Dana</span><span>שלום 👍</span><span class="ui-ok">0</span></div>
+                    <div class="ui-grid-row"><span>Popup Peer</span><span>Noa</span><span>qa-note.txt</span><span>1</span></div>
+                    <div class="ui-grid-row"><span>Helpdesk</span><span>Avi</span><span>agent stale</span><span>2</span></div>
+                    <div class="ui-grid-row"><span>Floor B</span><span>Maya</span><span>toner form</span><span class="ui-ok">0</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption data-i18n="shot.chat">צ׳אט: שיחה פתוחה, קבצים ועברית</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section stack" id="stack">
+      <div class="section-inner">
+        <h2 data-i18n="stack.title">מה רץ איפה</h2>
+        <p class="section-lead" data-i18n="stack.lead">ארבעה רכיבים, ולכל אחד תפקיד משלו.</p>
+        <div class="stack-visual reveal" aria-hidden="true">
+          <div class="stack-flow">
+            <div class="stack-node">
+              <b data-i18n="stack.a">control_comp</b>
+              <span data-i18n="stack.av">Admin workstation</span>
+            </div>
+            <div class="stack-link"></div>
+            <div class="stack-node">
+              <b data-i18n="stack.b">Inventory Agent</b>
+              <span data-i18n="stack.bv">Endpoints</span>
+            </div>
+            <div class="stack-link"></div>
+            <div class="stack-node">
+              <b data-i18n="stack.c">Job Service</b>
+              <span data-i18n="stack.cv">Server jobs</span>
+            </div>
+            <div class="stack-link"></div>
+            <div class="stack-node">
+              <b data-i18n="stack.d">Comp Chat</b>
+              <span data-i18n="stack.dv">Local browser</span>
+            </div>
+          </div>
+        </div>
+        <div class="stack-row">
+          <div>
+            <strong data-i18n="stack.a">control_comp</strong>
+            <span data-i18n="stack.ad">מסוף WPF על תחנת האדמין. מלאי, כלים, התראות וניהול.</span>
+          </div>
+          <div>
+            <strong data-i18n="stack.b">Inventory Agent</strong>
+            <span data-i18n="stack.bd">שירות Windows בתחנות. מלאי חומרה וסיוע בפעולות מרחוק.</span>
+          </div>
+          <div>
+            <strong data-i18n="stack.c">Job Service</strong>
+            <span data-i18n="stack.cd">שירות שרת שמריץ פעולות רוחביות מול SQL ו-PsExec.</span>
+          </div>
+          <div>
+            <strong data-i18n="stack.d">Comp Chat</strong>
+            <span data-i18n="stack.dd">אתר PWA מקומי על אותו מסד צ׳אט. שיחות, קבצים והתראות בדפדפן.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section closing" id="get-started">
+      <div class="section-inner">
+        <h2 data-i18n="start.title">התקנה</h2>
+        <p class="section-lead" data-i18n="start.lead">התקינו את המסוף, חברו את מסד הנתונים, ופרסו סוכנים. Comp Chat נפתח בדפדפן על אותו מאגר שיחות.</p>
+        <div class="cta-row">
+          <a class="btn btn-on-dark" href="architecture.html" data-i18n="start.cta">ארכיטקטורה</a>
+          <a class="btn btn-outline" href="#modules" data-i18n="start.arch">למודולים</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Control Comp</span>
+    <span data-i18n="footer.tag">מסוף ניהול תחנות עבודה לצוותי IT · 1.0.0.786</span>
+  </footer>
+
+  <script>
+    (function () {
+      var strings = {
+        he: {
+          "nav.release": "מה חדש",
+          "nav.capabilities": "יכולות",
+          "nav.modules": "מודולים",
+          "nav.ops": "פעולות",
+          "nav.integrations": "חיבורים",
+          "nav.start": "התקנה",
+          "hero.title": "מסוף IT לצי Windows",
+          "hero.lead": "מלאי, מדפסות, צ׳אט במסוף ובדפדפן, צירוף לדומיין, סוכנים ופעולות רוחביות. גרסה 1.0.0.786.",
+          "hero.cta": "להתקנה",
+          "hero.secondary": "לכל המודולים",
+          "trust.1": "מלאי תחנות חי",
+          "trust.2": "Wake-on-LAN ו-RDP",
+          "trust.3": "פעולות רוחביות",
+          "trust.4": "סוכן מלאי",
+          "trust.5": "SysAid (קריאה בלבד)",
+          "trust.6": "KIX מדפסות/כוננים",
+          "trust.7": "התראות HTML מתוזמנות",
+          "trust.8": "AD SSO",
+          "trust.9": "צ׳אט צוות",
+          "trust.10": "צירוף והסרה מדומיין",
+          "trust.11": "Comp Chat בדפדפן",
+          "rel.ver": "1.0.0.786",
+          "rel.title": "מה נכנס לגרסה הזו",
+          "rel.lead": "חבילת 1.0.0.786 ו-Comp Chat עובדים על אותם חדרי שיחה.",
+          "rel.t1": "פרטי כניסה בזמן הפעולה",
+          "rel.d1": "פעולת הדומיין מבקשת את פרטי הכניסה בזמן העבודה.",
+          "rel.t2": "Comp Chat באותם חדרים",
+          "rel.d2": "אתר PWA מקומי קורא ושולח מאותם חדרי צ׳אט. קבצים, תגובות, עברית ואימוג׳י נשמרים ב-UTF-8.",
+          "rel.t3": "צ׳אט שלא חוסם את השיחה",
+          "rel.d3": "כשחלון הצ׳אט פתוח, התראה חדשה מעדכנת את המונה בלי לכסות את השליחה. אחרי מזעור, לחיצה על ההודעה מחזירה לשיחה.",
+          "rel.t4": "שיחה שמתאימה למסך",
+          "rel.d4": "ב-Comp Chat מסך צר מציג רשימה או שיחה, ובמחשב נשארות שלוש העמודות. צירוף לדומיין, דף מדפסת ו-Ctrl+F2 נשארים במסוף.",
+          "fleet.kicker": "צי חי",
+          "fleet.title": "סטטוס התחנות",
+          "fleet.lead": "המסוף מראה אילו תחנות פעילות, אילו כבויות ואילו דורשות טיפול.",
+          "hud.meta": "24 תחנות · 3 התראות",
+          "photo.kicker": "רצפת תפעול",
+          "photo.title": "מסך אחד לתחנות בצי",
+          "visual.inspect": "מלאי תחנות וחומרה",
+          "visual.printer": "מדפסות ותחזוקה",
+          "visual.chat": "צ׳אט צוות ו-Comp Chat",
+          "visual.access": "כניסה והרשאות",
+          "visual.jobs": "פעולות מתוזמנות",
+          "visual.hardware": "סוכן מלאי בתחנה",
+          "photo.lead": "מלאי, מדפסות, התראות ופעולות רוחביות באותו מסך.",
+          "ops.v1": "STATION",
+          "ops.v1b": "WOL · Agent · Registry",
+          "ops.v2": "JOB SERVICE",
+          "ops.v2b": "3 בתור",
+          "cap.kicker": "יום-יום בתמיכה",
+          "cap.title": "מה אפשר לעשות במסוף",
+          "cap.lead": "מלאי, תיקון מרחוק, תקשורת פנימית וניהול ציוד.",
+          "cap.t1": "מלאי מחשבים",
+          "cap.d1": "עץ מחלקות / OU, סטטוס חי, חומרה ותוכנה, סינון, תחנות טכנאים וקטגוריות מותאמות.",
+          "cap.t2": "פעולות על תחנה",
+          "cap.d2": "התעוררות (WOL), שולחן עבודה מרוחק, פרופילים מרוחקים, רישום מרוחק, סטטוס סוכן, וצירוף או הסרה מדומיין.",
+          "cap.t3": "מדפסות ותחזוקה",
+          "cap.d3": "שיתוף, דרייבר, שרת הדפסה, PING, פתיחת דף המדפסת ב-HTTP או HTTPS לפי מה שהיא עונה, מחשבים מקושרים וטופס טונר.",
+          "cap.t4": "פעולות רוחביות",
+          "cap.d4": "הרצת משימות על קבוצת תחנות דרך Job Service ו-PsExec. המשימות מתוזמנות ומנוהלות מהמסוף.",
+          "cap.t5": "התראות וצ׳אט",
+          "cap.d5": "התראות באפליקציה, התראות מסך HTML עם מחזוריות, וצ׳אט צוות עם שיחות, קבוצות, תגובות, קבצים ופרופיל. Comp Chat פותח את אותם חדרים בדפדפן ובטלפון.",
+          "cap.t6": "BI ולוח בקרה",
+          "cap.d6": "סטטיסטיקות מחשבים/משתמשים/מדפסות, בריאות DB, משתמשים מחוברים ובדיקת בריאות מערכת.",
+          "cap.t7": "משתמשים והרשאות",
+          "cap.d7": "כניסת Windows SSO, קבוצות AD, הרשאות תחנה, והגדרות תצוגה לפי תפקיד.",
+          "cap.t8": "הגדרות משותפות",
+          "cap.d8": "עריכת הגדרות משותפות, ניהול כפתורים, כלים ופקודות, וערכת נושא.",
+          "mod.kicker": "לשוניות המסוף",
+          "mod.title": "מודולים בכל המערכת",
+          "mod.lead": "כל לשונית בממשק היא מסך עבודה במסוף.",
+          "mod.t1": "מחשבים", "mod.d1": "מלאי חי, חיפוש, מחלקות ו-OU, בחירה מרובה, פרטי תחנה וצירוף לדומיין.",
+          "mod.t2": "מדפסות", "mod.d2": "ניהול צי הדפסה, מיקום, שרתים, ופתיחת דף המדפסת בפרוטוקול שהיא עונה עליו.",
+          "mod.t3": "כלים", "mod.d3": "פקודות וקיצורים לטכנאי, עם אפשרות להוסיף כלים.",
+          "mod.t4": "סוכנים", "mod.d4": "התקנה, מעקב גרסאות ופריסת CompControl Inventory Agent.",
+          "mod.t5": "ציודים", "mod.d5": "מעקב ציוד + תצוגת CMDB מסנכרון SysAid לקריאה בלבד.",
+          "mod.t6": "בסיס ידע", "mod.d6": "מאמרי תמיכה מקומיים וסנכרון Knowledge Base מ-SysAid.",
+          "mod.t7": "ספר טלפונים", "mod.d7": "ספריית אנשי קשר של הצוות, מסונכרנת מ-Active Directory.",
+          "mod.t8": "מדיה", "mod.d8": "ניהול קבצי מדיה ותכנים לשימוש הצוות וההתראות.",
+          "mod.t9": "KIX", "mod.d9": "מיפוי מדפסות וכונני רשת למשתמש, כולל החלה שקטה בסוכן.",
+          "mod.t10": "אזור אישי", "mod.d10": "מרחב הטכנאי: תחנות שעבדת עליהן והעדפות אישיות.",
+          "mod.t11": "פעולות רוחביות", "mod.d11": "משימות מרובות-תחנות דרך שירות ה-Job בשרת.",
+          "mod.t12": "ערכת נושא", "mod.d12": "מראה המסוף לצוות: בהיר, כהה וצבעי ממשק.",
+          "ops.kicker": "תפעול מרחוק",
+          "ops.title": "פעולות על התחנה ועל הצי",
+          "ops.lead": "עבודת מנהל מערכת מהמסוף, על תחנה בודדת ועל קבוצת תחנות.",
+          "ops.c1": "על תחנה בודדת",
+          "ops.c2": "על קבוצת תחנות",
+          "ops.i1": "Wake-on-LAN להתעוררות מרחוק",
+          "ops.i2": "שולחן עבודה מרוחק דרך הסוכן",
+          "ops.i3": "ניהול פרופילי משתמש מרוחקים (WMI)",
+          "ops.i4": "רישום מרוחק (Remote Registry)",
+          "ops.i5": "בדיקת סטטוס סוכן ומלאי",
+          "ops.i6": "צילום מסך / snipping מהמסוף",
+          "ops.i13": "צירוף לדומיין או הסרה לקבוצת עבודה",
+          "ops.i7": "פעולות רוחביות מתוזמנות (Job Service)",
+          "ops.i8": "פריסת סוכן מלאי ב-PsExec / sc",
+          "ops.i9": "התראות מסך HTML עם מחזוריות (כמו Task Scheduler)",
+          "ops.i10": "הפצה וניהול חבילות (למנהלים)",
+          "ops.i11": "סינון ובחירה לפי מחלקה / OU",
+          "ops.i12": "לוגים, ניקוי cache ובריאות מערכת",
+          "int.kicker": "חיבורים",
+          "int.title": "מערכות מחוברות",
+          "int.lead": "Control Comp עובד עם SQL, AD, SysAid, הסוכנים בתחנות ו-Comp Chat.",
+          "int.t1": "Active Directory + Windows SSO",
+          "int.d1": "כניסה עם משתמש Windows, קבוצות אדמין, והרשאות תחנה.",
+          "int.t2": "SQL Server",
+          "int.d2": "מלאי, התראות, צ׳אט ומשימות. הכניסה המועדפת היא כניסה משולבת של Windows.",
+          "int.t3": "SysAid (קריאה בלבד)",
+          "int.d3": "סנכרון KB, CMDB וקריאות לתוך המסוף. הסנכרון קורא מ-SysAid.",
+          "int.t4": "Inventory Agent",
+          "int.d4": "שירות Windows בתחנה שמעדכן את רשומות התחנה ומסייע בפעולות מרחוק.",
+          "int.t5": "Job Service",
+          "int.d5": "שירות שרת שמריץ פעולות רוחביות מול SQL ו-PsExec ברקע.",
+          "int.t6": "KIX / פרופילי משתמש",
+          "int.d6": "מדפסות וכוננים לפי משתמש, עם אפשרות apply שקט דרך הסוכן.",
+          "int.t7": "Comp Chat",
+          "int.d7": "אתר PWA מקומי על אותו מסד צ׳אט. כניסה עם משתמש Windows, חברות בחדר לפני קריאה או שליחה, קבצים ב-SQL.",
+          "flow.kicker": "WPF · SQL · Agent · Job Service · Comp Chat",
+          "flow.title": "מסוף אחד לכל התחנות",
+          "flow.lead": "האפליקציה רצה על תחנת האדמין; הסוכן על הקצה; Job Service על השרת; Comp Chat בדפדפן על אותו מסד צ׳אט.",
+          "flow.body": "חפש מחשב, בדוק סטטוס, העיר, התחבר מרחוק, שלח התראה, ענה בצ׳אט במסוף או ב-Comp Chat, או הרץ משימה על קבוצה.",
+          "shot.title": "המסוף עצמו",
+          "shot.lead": "מסכים מהמסוף. השמות, הכתובות וההתראות כאן הם נתוני הדגמה.",
+          "shot.inventory": "מלאי מחשבים: מחלקות, סטטוס וכתובת",
+          "shot.printers": "מדפסות: שיתוף, דרייבר ומיקום",
+          "shot.alerts": "התראות: סוכן, דיסק ומדפסת",
+          "shot.agents": "סוכנים: גרסה, דיווח אחרון ופריסה",
+          "shot.agentsBar": "סוכן מלאי · מעקב גרסאות · פריסה",
+          "shot.tools": "כלים: קיצורי טכנאי על התחנה הנבחרת",
+          "shot.toolsBar": "ארגז כלים · פקודות · קיצורים",
+          "shot.chat": "צ׳אט: שיחה פתוחה, קבצים ועברית",
+          "shot.chatBar": "צ׳אט צוות · קבצים, תגובות ועברית",
+          "stack.title": "מה רץ איפה",
+          "stack.lead": "ארבעה רכיבים, ולכל אחד תפקיד משלו.",
+          "stack.a": "control_comp",
+          "stack.ad": "מסוף WPF על תחנת האדמין. מלאי, כלים, התראות וניהול.",
+          "stack.av": "תחנת אדמין",
+          "stack.b": "Inventory Agent",
+          "stack.bd": "שירות Windows בתחנות. מלאי חומרה וסיוע בפעולות מרחוק.",
+          "stack.bv": "קצה / תחנות",
+          "stack.c": "Job Service",
+          "stack.cd": "שירות שרת שמריץ פעולות רוחביות מול SQL ו-PsExec.",
+          "stack.cv": "משימות שרת",
+          "stack.d": "Comp Chat",
+          "stack.dd": "אתר PWA מקומי על אותו מסד צ׳אט. שיחות, קבצים והתראות בדפדפן.",
+          "stack.dv": "דפדפן מקומי",
+          "start.title": "התקנה",
+          "start.lead": "התקינו את המסוף, חברו את מסד הנתונים, ופרסו סוכנים. Comp Chat נפתח בדפדפן על אותו מאגר שיחות.",
+          "start.cta": "ארכיטקטורה",
+          "start.arch": "למודולים",
+          "footer.tag": "מסוף ניהול תחנות עבודה לצוותי IT · 1.0.0.786"
+        },
+        en: {
+          "nav.release": "What's new",
+          "nav.capabilities": "Capabilities",
+          "nav.modules": "Modules",
+          "nav.ops": "Actions",
+          "nav.integrations": "Integrations",
+          "nav.start": "Install",
+          "hero.title": "IT console for Windows stations",
+          "hero.lead": "Inventory, printers, chat in the console and the browser, domain join, agents, and group jobs. Version 1.0.0.786.",
+          "hero.cta": "Install",
+          "hero.secondary": "Modules",
+          "trust.1": "Live station inventory",
+          "trust.2": "Wake-on-LAN & RDP",
+          "trust.3": "Bulk actions",
+          "trust.4": "Inventory agent",
+          "trust.5": "SysAid (read-only)",
+          "trust.6": "KIX printers/drives",
+          "trust.7": "Scheduled HTML alerts",
+          "trust.8": "AD SSO",
+          "trust.9": "Team chat",
+          "trust.10": "Domain join and removal",
+          "trust.11": "Comp Chat in the browser",
+          "rel.ver": "1.0.0.786",
+          "rel.title": "What this build adds",
+          "rel.lead": "Package 1.0.0.786 and Comp Chat work in the same chat rooms.",
+          "rel.t1": "Credentials at the time of the action",
+          "rel.d1": "A domain action asks for sign-in details while the technician works.",
+          "rel.t2": "Comp Chat uses the same rooms",
+          "rel.d2": "A local PWA reads and sends in the same chat rooms. Files, reactions, Hebrew, and emoji are stored as UTF-8.",
+          "rel.t3": "Chat that leaves the conversation open",
+          "rel.d3": "While the chat window is open, a new message updates the unread badge without covering Send. After minimize, the notice opens that conversation.",
+          "rel.t4": "A conversation that fits the screen",
+          "rel.d4": "On a narrow Comp Chat screen the list or the thread is shown. On a computer the three columns stay. Domain join, the printer page, and Ctrl+F2 stay in the console.",
+          "fleet.kicker": "Live fleet",
+          "fleet.title": "Station status",
+          "fleet.lead": "The console shows which stations are online, which are offline, and which need attention.",
+          "hud.meta": "24 stations · 3 alerts",
+          "photo.kicker": "Ops floor",
+          "photo.title": "One screen for the stations",
+          "visual.inspect": "Station and hardware inventory",
+          "visual.printer": "Printers and maintenance",
+          "visual.chat": "Team chat and Comp Chat",
+          "visual.access": "Sign-in and permissions",
+          "visual.jobs": "Scheduled jobs",
+          "visual.hardware": "Inventory agent on the station",
+          "photo.lead": "Inventory, printers, alerts, and group jobs on the same screen.",
+          "ops.v1": "STATION",
+          "ops.v1b": "WOL · Agent · Registry",
+          "ops.v2": "JOB SERVICE",
+          "ops.v2b": "3 queued",
+          "cap.kicker": "Day-to-day support",
+          "cap.title": "What you can do",
+          "cap.lead": "Inventory, remote repair, internal chat, and equipment tracking.",
+          "cap.t1": "Computer inventory",
+          "cap.d1": "Department / OU tree, live status, hardware and software, filters, tech stations, and custom categories.",
+          "cap.t2": "Per-station actions",
+          "cap.d2": "Wake-on-LAN, remote desktop, remote profiles, remote registry, agent status, and domain join or removal.",
+          "cap.t3": "Printers & maintenance",
+          "cap.d3": "Share, driver, print server, PING, printer page over HTTP or HTTPS based on what the printer answers, linked PCs, and toner form.",
+          "cap.t4": "Bulk actions",
+          "cap.d4": "Run jobs on station groups through Job Service and PsExec. Jobs are scheduled and managed from the console.",
+          "cap.t5": "Alerts & chat",
+          "cap.d5": "In-app alerts, recurring HTML screen alerts, and team chat with rooms, groups, reactions, files, and profile. Comp Chat opens the same rooms in the browser and on a phone.",
+          "cap.t6": "BI & system board",
+          "cap.d6": "Stats for computers/users/printers, DB health, connected users, and system health checks.",
+          "cap.t7": "Users & permissions",
+          "cap.d7": "Windows SSO, AD groups, workstation authorization, and role-based UI visibility.",
+          "cap.t8": "Shared settings",
+          "cap.d8": "Shared settings, buttons, tools, commands, and themes.",
+          "mod.kicker": "Console tabs",
+          "mod.title": "Modules across the system",
+          "mod.lead": "Each tab is a working screen in the console.",
+          "mod.t1": "Computers", "mod.d1": "Live inventory, search, departments and OU, multi-select, station details, and domain join.",
+          "mod.t2": "Printers", "mod.d2": "Print fleet management, location, servers, and the printer page on the protocol it answers.",
+          "mod.t3": "Tools", "mod.d3": "Technician commands and shortcuts, with room to add tools.",
+          "mod.t4": "Agents", "mod.d4": "Install, version tracking, and deploy CompControl Inventory Agent.",
+          "mod.t5": "Equipment", "mod.d5": "Equipment tracking plus read-only CMDB from SysAid sync.",
+          "mod.t6": "Knowledge base", "mod.d6": "Local support articles and Knowledge Base sync from SysAid.",
+          "mod.t7": "Phonebook", "mod.d7": "Team contact directory synced from Active Directory.",
+          "mod.t8": "Media", "mod.d8": "Media files and content for the team and alerts.",
+          "mod.t9": "KIX", "mod.d9": "Map printers and network drives per user, including quiet apply through the agent.",
+          "mod.t10": "Personal area", "mod.d10": "Technician space: stations you worked on and personal prefs.",
+          "mod.t11": "Bulk actions", "mod.d11": "Multi-station jobs through the server Job Service.",
+          "mod.t12": "Theme", "mod.d12": "Console appearance for the team: light, dark, and interface colors.",
+          "ops.kicker": "Remote operations",
+          "ops.title": "Actions on a station and on the fleet",
+          "ops.lead": "Daily admin work from the console, for one station or a group.",
+          "ops.c1": "Single station",
+          "ops.c2": "Station groups",
+          "ops.i1": "Wake-on-LAN remote wake",
+          "ops.i2": "Remote desktop via the agent",
+          "ops.i3": "Remote user profile management (WMI)",
+          "ops.i4": "Remote Registry",
+          "ops.i5": "Agent and inventory status checks",
+          "ops.i6": "Screenshot / snipping from the console",
+          "ops.i13": "Join a domain or leave to a workgroup",
+          "ops.i7": "Scheduled bulk actions (Job Service)",
+          "ops.i8": "Deploy inventory agent with PsExec / sc",
+          "ops.i9": "HTML screen alerts with recurrence (Task Scheduler-like)",
+          "ops.i10": "Distribution and package management (admins)",
+          "ops.i11": "Filter and select by department / OU",
+          "ops.i12": "Logs, cache clear, and system health",
+          "int.kicker": "Integrations",
+          "int.title": "Connected systems",
+          "int.lead": "Control Comp works with SQL, Active Directory, SysAid, station agents, and Comp Chat.",
+          "int.t1": "Active Directory + Windows SSO",
+          "int.d1": "Sign in with the Windows user, admin groups, and station authorization.",
+          "int.t2": "SQL Server",
+          "int.d2": "Inventory, alerts, chat, and jobs. Windows integrated sign-in is preferred.",
+          "int.t3": "SysAid (read-only)",
+          "int.d3": "Sync KB, CMDB, and requests into the console. The sync reads from SysAid.",
+          "int.t4": "Inventory Agent",
+          "int.d4": "Windows service on the station that updates station records and assists remote actions.",
+          "int.t5": "Job Service",
+          "int.d5": "Server service that runs bulk jobs against SQL and PsExec in the background.",
+          "int.t6": "KIX / user profiles",
+          "int.d6": "Printers and drives per user, with optional quiet apply through the agent.",
+          "int.t7": "Comp Chat",
+          "int.d7": "A local PWA on the same chat database. Sign-in uses the Windows user, room membership is checked before read or send, and files stay in SQL.",
+          "flow.kicker": "WPF · SQL · Agent · Job Service · Comp Chat",
+          "flow.title": "One console for every station",
+          "flow.lead": "The app runs on the admin workstation; the agent on the edge; Job Service on the server; Comp Chat in the browser on the same chat database.",
+          "flow.body": "Find a PC, check status, wake it, remote in, send an alert, reply in console chat or Comp Chat, or run a group job.",
+          "shot.title": "The console itself",
+          "shot.lead": "Screens from the console. Names, addresses, and alerts here are demo data.",
+          "shot.inventory": "Computer inventory: departments, status, and address",
+          "shot.printers": "Printers: share, driver, and location",
+          "shot.alerts": "Alerts: agent, disk, and printer",
+          "shot.agents": "Agents: version, last report, and deploy",
+          "shot.agentsBar": "Inventory Agent · version track · deploy",
+          "shot.tools": "Tools: technician shortcuts on the selected station",
+          "shot.toolsBar": "Technician toolbox · commands · shortcuts",
+          "shot.chat": "Chat: an open conversation, files, and Hebrew",
+          "shot.chatBar": "Team chat · files, reactions, Hebrew",
+          "stack.title": "What runs where",
+          "stack.lead": "Four parts. Each part has its own job.",
+          "stack.a": "control_comp",
+          "stack.ad": "WPF console on the admin station. Inventory, tools, alerts, and admin.",
+          "stack.av": "Admin workstation",
+          "stack.b": "Inventory Agent",
+          "stack.bd": "Windows service on stations. Hardware inventory and remote actions.",
+          "stack.bv": "Endpoints",
+          "stack.c": "Job Service",
+          "stack.cd": "Server service that runs group actions against SQL and PsExec.",
+          "stack.cv": "Server jobs",
+          "stack.d": "Comp Chat",
+          "stack.dd": "A local PWA on the same chat database. Conversations, files, and browser notifications.",
+          "stack.dv": "Local browser",
+          "start.title": "Install",
+          "start.lead": "Install the console, connect the database, and deploy agents. Comp Chat opens in the browser on the same conversations.",
+          "start.cta": "Architecture",
+          "start.arch": "Modules",
+          "footer.tag": "Workstation management console for IT teams · 1.0.0.786"
+        }
+      };
+
+      var html = document.documentElement;
+      var langButtons = document.querySelectorAll(".lang-switch button");
+
+      function applyLang(lang) {
+        var pack = strings[lang] || strings.he;
+        html.lang = lang;
+        html.dir = lang === "he" ? "rtl" : "ltr";
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n");
+          if (pack[key] != null) el.textContent = pack[key];
+        });
+        langButtons.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-lang") === lang ? "true" : "false");
+        });
+        try { localStorage.setItem("cc-landing-lang", lang); } catch (e) {}
+      }
+
+      langButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyLang(btn.getAttribute("data-lang"));
+        });
+      });
+
+      var saved = null;
+      try { saved = localStorage.getItem("cc-landing-lang"); } catch (e) {}
+      var startLang = saved === "en" || saved === "he"
+        ? saved
+        : ((navigator.language || "").toLowerCase().indexOf("he") === 0 ? "he" : "en");
+      applyLang(startLang);
+
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".hero-slide"));
+      var dotsWrap = document.querySelector(".hero-dots");
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var index = 0;
+      var timer = null;
+
+      function goTo(i) {
+        index = (i + slides.length) % slides.length;
+        slides.forEach(function (slide, n) {
+          slide.classList.toggle("is-active", n === index);
+        });
+        if (dotsWrap) {
+          Array.prototype.forEach.call(dotsWrap.children, function (dot, n) {
+            if (n === index) dot.setAttribute("aria-current", "true");
+            else dot.removeAttribute("aria-current");
+          });
+        }
+      }
+
+      if (dotsWrap && slides.length) {
+        slides.forEach(function (_, n) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("aria-label", "רקע " + (n + 1));
+          if (n === 0) btn.setAttribute("aria-current", "true");
+          btn.addEventListener("click", function () {
+            goTo(n);
+            restart();
+          });
+          dotsWrap.appendChild(btn);
+        });
+      }
+
+      function restart() {
+        if (reduceMotion || slides.length < 2) return;
+        if (timer) clearInterval(timer);
+        timer = setInterval(function () { goTo(index + 1); }, 5500);
+      }
+
+      if (!reduceMotion && slides.length > 1) restart();
+
+      var revealNodes = document.querySelectorAll(".reveal, .photo-break");
+      if (reduceMotion) {
+        revealNodes.forEach(function (el) { el.classList.add("is-inview"); });
+      } else if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-inview");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
+        revealNodes.forEach(function (el) { io.observe(el); });
+      } else {
+        revealNodes.forEach(function (el) { el.classList.add("is-inview"); });
+      }
+    })();
+  </script>
+</body>
+</html>

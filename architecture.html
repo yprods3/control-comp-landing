@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Control Comp overview</title>
+  <link rel="stylesheet" href="libs/fonts/local-fonts.css" />
+  <style>
+    :root { --bg:#f4f7fa; --panel:#fff; --text:#1a2836; --muted:#5c6d7e; --accent:#1f6f8b; --line:#d8e0e8; }
+    body { margin:0; font-family:"Heebo","Segoe UI",sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    header { padding:28px 22px 18px; background:#132538; color:#fff; }
+    header h1 { margin:0; font-size:28px; }
+    header p { margin:10px 0 0; color:rgba(255,255,255,.78); max-width:760px; }
+    .wrap { max-width:920px; margin:0 auto; padding:18px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+    h2 { margin:0 0 10px; font-size:16px; color:var(--accent); }
+    a { color:var(--accent); }
+    ul { margin:8px 0 0 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Control Comp</h1>
+    <p>Station inventory, printers, team chat, remote actions, and scheduled jobs.</p>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <h2>What it covers</h2>
+      <ul>
+        <li>Computer inventory with station details and remote actions.</li>
+        <li>Printer management, including the printer page on the protocol the device answers.</li>
+        <li>Team chat in the console, and Comp Chat in the browser on the same conversations.</li>
+        <li>Inventory agents on stations, and a server job service for scheduled work.</li>
+        <li>Directory sign-in, shared database records, and read-only ticket and knowledge sync.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>What runs where</h2>
+      <ul>
+        <li><b>control_comp</b>: desktop console on the admin workstation.</li>
+        <li><b>Inventory Agent</b>: Windows service on stations.</li>
+        <li><b>Job Service</b>: server service for scheduled fleet jobs.</li>
+        <li><b>Comp Chat</b>: browser chat on the same conversation store.</li>
+      </ul>
+    </div>
+    <p><a href="index.html">Back to the landing page</a></p>
+  </div>
+</body>
+</html>
