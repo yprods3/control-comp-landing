@@ -1,49 +1,93 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Control Comp overview</title>
+  <meta name="robots" content="noindex" />
+  <title>Control Comp | כניסה</title>
   <link rel="stylesheet" href="libs/fonts/local-fonts.css" />
   <style>
-    :root { --bg:#f4f7fa; --panel:#fff; --text:#1a2836; --muted:#5c6d7e; --accent:#1f6f8b; --line:#d8e0e8; }
-    body { margin:0; font-family:"Heebo","Segoe UI",sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
-    header { padding:28px 22px 18px; background:#132538; color:#fff; }
-    header h1 { margin:0; font-size:28px; }
-    header p { margin:10px 0 0; color:rgba(255,255,255,.78); max-width:760px; }
-    .wrap { max-width:920px; margin:0 auto; padding:18px; }
-    .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
-    h2 { margin:0 0 10px; font-size:16px; color:var(--accent); }
-    a { color:var(--accent); }
-    ul { margin:8px 0 0 18px; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { color-scheme: dark; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+      background: #0c131a;
+      color: #f2f6f9;
+      font: 400 1.0625rem/1.6 "Heebo", system-ui, sans-serif;
+    }
+    main { width: 100%; max-width: 22rem; }
+    .brand { margin: 0 0 1.5rem; font: 700 1.5rem "Chakra Petch", "Heebo", sans-serif; text-align: center; }
+    .brand span, a { color: #5ec4d4; }
+    label { display: block; margin-bottom: 0.4rem; font-weight: 500; }
+    input, button { width: 100%; min-height: 3rem; border-radius: 8px; font: inherit; }
+    input { padding: 0 0.9rem; border: 1px solid #5d7183; background: #15212c; color: inherit; }
+    button { margin-top: 0.9rem; border: 0; background: #2b7c8a; color: #fff; font-weight: 600; cursor: pointer; }
+    button:hover { background: #236a76; }
+    button:disabled { cursor: wait; }
+    :focus-visible { outline: 2px solid #5ec4d4; outline-offset: 3px; }
+    #message { min-height: 1.7rem; margin: 0.6rem 0; color: #ffb4a8; }
+    .help { margin: 0; color: #a9b8c6; text-align: center; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Control Comp</h1>
-    <p>Station inventory, printers, team chat, remote actions, and scheduled jobs.</p>
-  </header>
-  <div class="wrap">
-    <div class="card">
-      <h2>What it covers</h2>
-      <ul>
-        <li>Computer inventory with station details and remote actions.</li>
-        <li>Printer management, including the printer page on the protocol the device answers.</li>
-        <li>Team chat in the console, and Comp Chat in the browser on the same conversations.</li>
-        <li>Inventory agents on stations, and a server job service for scheduled work.</li>
-        <li>Directory sign-in, shared database records, and read-only ticket and knowledge sync.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h2>What runs where</h2>
-      <ul>
-        <li><b>control_comp</b>: desktop console on the admin workstation.</li>
-        <li><b>Inventory Agent</b>: Windows service on stations.</li>
-        <li><b>Job Service</b>: server service for scheduled fleet jobs.</li>
-        <li><b>Comp Chat</b>: browser chat on the same conversation store.</li>
-      </ul>
-    </div>
-    <p><a href="index.html">Back to the landing page</a></p>
-  </div>
+  <main>
+    <h1 class="brand" dir="ltr">Control <span>Comp</span></h1>
+    <form id="form">
+      <label for="password">סיסמת כניסה</label>
+      <input id="password" type="password" dir="ltr" autocomplete="current-password" required autofocus aria-describedby="message" />
+      <button id="enter">כניסה</button>
+      <p id="message" role="alert"></p>
+    </form>
+    <p class="help">אין לכם סיסמה? <a href="mailto:office@colordev.art" dir="ltr">office@colordev.art</a></p>
+    <noscript><p>כדי להיכנס צריך להפעיל JavaScript בדפדפן.</p></noscript>
+  </main>
+  <script id="lock" type="application/json">{"iterations":2000000,"salt":"WqvXX6u6eizeH/b1D45lKg==","iv":"IEg8sUBc2FAwrfT+","data":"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"}</script>
+  <script>
+    (function () {
+      var form = document.getElementById("form");
+      var input = document.getElementById("password");
+      var button = document.getElementById("enter");
+      var message = document.getElementById("message");
+      var lock = JSON.parse(document.getElementById("lock").textContent);
+      function bytes(text) { return Uint8Array.from(atob(text), function (c) { return c.charCodeAt(0); }); }
+
+      async function open(password) {
+        var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+        var key = await crypto.subtle.deriveKey(
+          { name: "PBKDF2", hash: "SHA-256", salt: bytes(lock.salt), iterations: lock.iterations },
+          base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+        var plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(lock.iv) }, key, bytes(lock.data));
+        return new TextDecoder().decode(plain);
+      }
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        message.textContent = "";
+        if (!window.crypto || !crypto.subtle) {
+          message.textContent = "הדפדפן הזה לא תומך בפתיחת הדף. נסו דפדפן עדכני.";
+          return;
+        }
+        button.disabled = true;
+        button.textContent = "פותח…";
+        var html;
+        try {
+          html = await open(input.value);
+        } catch (error) {
+          button.disabled = false;
+          button.textContent = "כניסה";
+          message.textContent = "הסיסמה שגויה. נסו שוב.";
+          input.select();
+          return;
+        }
+        document.open();
+        document.write(html);
+        document.close();
+      });
+    })();
+  </script>
 </body>
 </html>
